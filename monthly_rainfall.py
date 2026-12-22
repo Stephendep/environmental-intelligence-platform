@@ -1,3 +1,4 @@
+from pathlib import Path
 import pandas as pd
 import requests
 
@@ -14,6 +15,7 @@ PARAMS = {
 }
 MISSING_VALUE = -999  # NASA uses -999 for days with no data
 
+DATA_FILE = Path("data/lagos_daily_2025.csv")
 
 def download_weather():
     response = requests.get(URL, params=PARAMS, timeout=60)
@@ -33,6 +35,10 @@ def build_daily_table(data):
     # Blank out missing days so they don't distort the totals
     return daily.replace(MISSING_VALUE, float("nan"))
 
+def save_daily_table(daily):
+    DATA_FILE.parent.mkdir(exist_ok=True)  # Create the data folder if it doesn't exist
+    daily.to_csv(DATA_FILE, index_label="date")
+
 
 def monthly_rainfall(daily):
     by_month = daily["rainfall_mm"].groupby(daily.index.strftime("%Y-%m"))
@@ -48,4 +54,12 @@ def monthly_rainfall(daily):
 if __name__ == "__main__":
     weather = download_weather()
     daily_table = build_daily_table(weather)
+    print(monthly_rainfall(daily_table))
+
+
+if __name__ == "__main__":
+    weather = download_weather()
+    daily_table = build_daily_table(weather)
+    save_daily_table(daily_table)
+    print(f"Saved {len(daily_table)} days to {DATA_FILE}")
     print(monthly_rainfall(daily_table))
