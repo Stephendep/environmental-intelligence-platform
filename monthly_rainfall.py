@@ -41,15 +41,17 @@ def save_daily_table(daily):
 
 
 def monthly_rainfall(daily):
-    by_month = daily["rainfall_mm"].groupby(daily.index.strftime("%Y-%m"))
+    months = daily.index.strftime("%Y-%m")
+    rain_by_month = daily["rainfall_mm"].groupby(months)
+    temp_by_month = daily["temperature_c"].groupby(months)
     return pd.DataFrame(
         {
-            "total_mm": by_month.sum().round(1),
+            "total_mm": rain_by_month.sum().round(1),
+            "avg_temp_c": temp_by_month.mean().round(1),
             # Count missing days, so we know which totals to trust
-            "missing_days": by_month.apply(lambda days: days.isna().sum()),
+            "missing_days": rain_by_month.apply(lambda days: days.isna().sum()),
         }
     )
-
 
 if __name__ == "__main__":
     weather = download_weather()
