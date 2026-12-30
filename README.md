@@ -45,12 +45,31 @@ React + MapLibre web app
 
 Each source's licence and citation terms will be recorded here before its data is used in the live app.
 
+## How to run it
+
+1. Install Python and PostgreSQL.
+2. Create a database called `environment`, then run `sql/schema.sql` in it.
+3. Create a `.env` file containing `DB_PASSWORD=your-postgres-password`.
+4. Install the packages and run the pipeline:
+
+```
+pip install -r requirements.txt
+python load_to_database.py
+```
+
+5. Run the tests:
+
+```
+pytest
+```
+
+
 ## Roadmap
 
-- [ ] Download one year of daily data for one Lagos location
-- [ ] Calculate monthly rainfall totals
-- [ ] Load the data into PostgreSQL without creating duplicates
-- [ ] Add automated tests that run on every push
+- [x] Download one year of daily data for one Lagos location
+- [x] Calculate monthly rainfall totals
+- [x] Load the data into PostgreSQL without creating duplicates
+- [x] Add automated tests that run on every push
 - [ ] Build and deploy the API
 - [ ] Build the map and charts
 - [ ] Add vegetation data
