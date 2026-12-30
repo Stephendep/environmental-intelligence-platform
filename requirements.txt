@@ -3,3 +3,5 @@ pandas
 pytest
 pg8000
 python-dotenv
+fastapi
+uvicorn
