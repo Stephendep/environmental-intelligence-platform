@@ -8,11 +8,11 @@ from monthly_rainfall import build_daily_table, download_weather
 
 load_dotenv()  # Read the database password from the .env file
 
+
 LOCATION_NAME = "Lagos Island"
-
-
 FIRST_YEAR = 2001
 LAST_YEAR = 2025
+
 
 def connect():
     return pg8000.native.Connection(
