@@ -1,5 +1,5 @@
 import os
-
+import time
 import pandas as pd
 import pg8000.native
 from dotenv import load_dotenv
@@ -10,6 +10,9 @@ load_dotenv()  # Read the database password from the .env file
 
 LOCATION_NAME = "Lagos Island"
 
+
+FIRST_YEAR = 2001
+LAST_YEAR = 2025
 
 def connect():
     return pg8000.native.Connection(
@@ -54,13 +57,16 @@ def load_daily_weather(conn, location_id, daily):
 
 
 if __name__ == "__main__":
-    daily_table = build_daily_table(download_weather())
     conn = connect()
     location_id = get_location_id(conn, LOCATION_NAME)
-
     before = count_rows(conn, location_id)
-    load_daily_weather(conn, location_id, daily_table)
-    after = count_rows(conn, location_id)
 
+    for year in range(FIRST_YEAR, LAST_YEAR + 1):
+        daily_table = build_daily_table(download_weather(year))
+        load_daily_weather(conn, location_id, daily_table)
+        print(f"Loaded {year}")
+        time.sleep(1)  # Pause between downloads to be polite to NASA's servers
+
+    after = count_rows(conn, location_id)
     print(f"Added {after - before} new days. Total stored: {after}")
     conn.close()

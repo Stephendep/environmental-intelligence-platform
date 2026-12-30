@@ -9,19 +9,18 @@ PARAMS = {
     "community": "AG",
     "longitude": 3.394670,
     "latitude": 6.454070,
-    "start": "20250101",
-    "end": "20251231",
     "format": "JSON",
 }
 MISSING_VALUE = -999  # NASA uses -999 for days with no data
-
 DATA_FILE = Path("data/lagos_daily_2025.csv")
 
-def download_weather():
-    response = requests.get(URL, params=PARAMS, timeout=60)
+
+def download_weather(year=2025):
+    # Ask NASA for one full year, from 1 January to 31 December
+    params = {**PARAMS, "start": f"{year}0101", "end": f"{year}1231"}
+    response = requests.get(URL, params=params, timeout=60)
     response.raise_for_status()  # Stop with an error if the download fails
     return response.json()
-
 
 def build_daily_table(data):
     values = data["properties"]["parameter"]
@@ -52,11 +51,6 @@ def monthly_rainfall(daily):
             "missing_days": rain_by_month.apply(lambda days: days.isna().sum()),
         }
     )
-
-if __name__ == "__main__":
-    weather = download_weather()
-    daily_table = build_daily_table(weather)
-    print(monthly_rainfall(daily_table))
 
 
 if __name__ == "__main__":
